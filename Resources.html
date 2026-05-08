@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resources</title>
+
+<style>
+body{
+  font-family:Arial;
+  margin:0;
+  background:#f9fafb;
+}
+button {
+    padding: 10px;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+
+.header{
+  padding:15px 25px;
+  background:white;
+  border-bottom:1px solid #ddd;
+  display:flex;
+  justify-content:space-between;
+}
+.logo{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+
+.container{
+  max-width:800px;
+  margin:40px auto;
+  padding:0 20px;
+}
+
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  text-align:center;
+}
+
+
+.card button{
+  margin-top:10px;
+  padding:8px 12px;
+  background:#1d4ed8;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+
+<div class="header">
+  <div class="nav">
+  <b><header>
+  <img src="c:\Users\Herman\Pictures\Logo.png" alt="ER Hub Logo" class="logo">Education Resource Hub
+</b></div>
+  
+    
+    
+  <button onclick="goBack()">⬅ Back</button>
+    </header>
+</div>
+</div>
+  
+
+
+
+<div class="container">
+  <h2>Resource Hub</h2>
+  <p>Select a category to access learning materials.</p>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3> Notes</h3>
+      <p>Study notes for all subjects</p>
+      <a href="notes.html">
+  <button>Go to Notes</button>
+</a>
+    </div>
+
+    <div class="card">
+      <h3> Past Papers</h3>
+      <p>Practice exams and questions</p>
+      <a href="videos.html">
+  <button>Go to Past Papers</button>
+</a>
+    </div>
+
+    <div class="card">
+      <h3> Books</h3>
+      <p>Recommended textbooks</p>
+      <a href="books2.html">
+  <button>Go to Books</button>
+</a>
+    </div>
+
+    <div class="card">
+      <h3> Videos</h3>
+      <p>Learning video content</p>
+      <a href="videos1.html">
+  <button>Go to Videos</button>
+</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  
+
+display(notes);
+function goBack(){
+  if(document.referrer){
+    window.history.back();
+  }else{
+    window.location.href = "education resource hub.html";
+  }
+}
+
+
+</script>
+
+</body>
+</html>

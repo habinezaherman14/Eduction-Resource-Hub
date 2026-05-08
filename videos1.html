@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Videos - ER Hub</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#f1f5f9;
+}
+
+/* HEADER */
+header{
+  background:#1d4ed8;
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* SEARCH */
+header input{
+  padding:8px;
+  border:none;
+  border-radius:5px;
+  width:250px;
+}
+
+/* GRID */
+.container{
+  max-width:1100px;
+  margin:30px auto;
+  padding:20px;
+}
+
+.video-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+}
+
+/* CARD */
+.video-card{
+  background:white;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.video-card h3{
+  padding:10px;
+}
+
+iframe, video{
+  width:100%;
+  height:180px;
+}
+
+/* DELETE */
+.delete-btn{
+  background:#ef4444;
+  color:white;
+  border:none;
+  padding:8px;
+  margin:10px;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+/* FLOATING BUTTON */
+.add-btn{
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:#2563eb;
+  color:white;
+  font-size:30px;
+  border:none;
+  cursor:pointer;
+}
+
+/* MODAL */
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:90%;
+  max-width:400px;
+}
+
+.modal-content input{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+}
+
+.close{
+  float:right;
+  cursor:pointer;
+  font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+
+  <div style="font-weight:bold;">📺 ER Hub</div>
+
+  <div>
+    <a href="home.html" style="color:white; margin:0 10px;">Home</a>
+    <a href="videos.html" style="color:white; margin:0 10px;">Videos</a>
+    <a href="dashboard.html" style="color:white; margin:0 10px;">Dashboard</a>
+    <a href="#" onclick="logout()" style="color:white;">Logout</a>
+  </div>
+
+  <input id="searchInput" placeholder="Search videos..." onkeyup="searchVideos()">
+
+</header>
+
+
+<!-- GRID -->
+<div class="container">
+  <div class="video-grid" id="videoList"></div>
+</div>
+
+<!-- ADD BUTTON -->
+<button class="add-btn" onclick="openForm()">+</button>
+
+<!-- MODAL -->
+<div class="modal" id="videoModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeForm()">×</span>
+
+    <h2>Add Video</h2>
+
+    <input id="title" placeholder="Video Title">
+    <input id="link" placeholder="YouTube Link (optional)">
+    <input type="file" id="file">
+
+    <button onclick="addVideo(); closeForm();">Upload</button>
+  </div>
+</div>
+
+<script>
+
+/* OPEN / CLOSE */
+function openForm(){
+  document.getElementById('videoModal').style.display = "flex";
+}
+
+function closeForm(){
+  document.getElementById('videoModal').style.display = "none";
+}
+
+/* YOUTUBE ID */
+function getYouTubeID(url){
+  const regExp = /(?:youtube\.com.*(?:\?|&)v=|youtu\.be\/)([^&]+)/;
+  const match = url.match(regExp);
+  return match ? match[1] : null;
+}
+
+/* ADD */
+function addVideo(){
+  const title = document.getElementById('title').value;
+  const link = document.getElementById('link').value;
+  const file = document.getElementById('file').files[0];
+
+  let videos = JSON.parse(localStorage.getItem('videos')) || [];
+
+  if(link){
+    const id = getYouTubeID(link);
+    if(id){
+      videos.push({title, type:'youtube', id});
+    }
+  }
+
+  if(file){
+    const url = URL.createObjectURL(file);
+    videos.push({title, type:'file', url});
+  }
+
+  localStorage.setItem('videos', JSON.stringify(videos));
+  loadVideos();
+}
+
+/* DELETE */
+function deleteVideo(index){
+  let videos = JSON.parse(localStorage.getItem('videos')) || [];
+  videos.splice(index,1);
+  localStorage.setItem('videos', JSON.stringify(videos));
+  loadVideos();
+}
+
+/* LOAD */
+function loadVideos(){
+  const list = document.getElementById('videoList');
+  list.innerHTML = '';
+
+  let videos = JSON.parse(localStorage.getItem('videos')) || [];
+
+  videos.forEach((v,index) => {
+
+    let content = v.type === 'youtube'
+      ? `<iframe src="https://www.youtube.com/embed/${v.id}"></iframe>`
+      : `<video controls src="${v.url}"></video>`;
+
+    list.innerHTML += `
+      <div class="video-card">
+        ${content}
+        <h3>${v.title}</h3>
+        <button class="delete-btn" onclick="deleteVideo(${index})">Delete</button>
+      </div>
+    `;
+  });
+}
+let currentUser = JSON.parse(localStorage.getItem('user'));
+
+if(!currentUser){
+  alert("Please login first 🔒");
+  window.location.href = "Signin1.html";
+}
+function openForm(){
+  if(!currentUser){
+    alert("You must login to add videos ❌");
+    return;
+  }
+
+  document.getElementById('videoModal').style.display = "flex";
+}
+
+/* SEARCH */
+function searchVideos(){
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const list = document.getElementById('videoList');
+  list.innerHTML = '';
+
+  let videos = JSON.parse(localStorage.getItem('videos')) || [];
+
+  videos
+    .filter(v => v.title.toLowerCase().includes(search))
+    .forEach((v,index) => {
+
+      let content = v.type === 'youtube'
+        ? `<iframe src="https://www.youtube.com/embed/${v.id}"></iframe>`
+        : `<video controls src="${v.url}"></video>`;
+
+      list.innerHTML += `
+        <div class="video-card">
+          ${content}
+          <h3>${v.title}</h3>
+          <button class="delete-btn" onclick="deleteVideo(${index})">Delete</button>
+        </div>
+      `;
+    });
+}
+
+loadVideos();
+
+</script>
+
+</body>
+</html>

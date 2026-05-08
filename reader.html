@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Book Reader</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#eef2ff;
+}
+
+/* TOP BAR */
+header{
+  background:#1d4ed8;
+  color:white;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+button{
+  padding:8px 12px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+/* IFRAME */
+iframe{
+  width:100%;
+  height:90vh;
+  border:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>📖 Book Reader</div>
+  <button onclick="goBack()">⬅ Back</button>
+</header>
+
+<iframe id="viewer"></iframe>
+
+<script>
+
+/* GET BOOK URL */
+constbook = new URLSearchParams(window.location.search).get("book");
+
+if(book){
+  document.getElementById("viewer").src = decodeURIComponent(book);
+}
+const params = new URLSearchParams(window.location.search);
+const book = params.get("book");
+
+if(book){
+  document.getElementById("viewer").src = decodeURIComponent(book);
+}
+
+/* BACK */
+function goBack(){
+  window.location.href = "books.html";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ER Hub Dashboard</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#f1f5f9;
+}
+
+
+header{
+  background:#1d4ed8;
+  color:white;
+  padding:20px;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.container{
+  padding:20px;
+  max-width:1100px;
+  margin:auto;
+}
+
+
+.welcome{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  margin-bottom:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 8px 20px rgba(0,0,0,0.1);
+  transition:0.3s;
+  cursor:pointer;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+/* BUTTON */
+.card button{
+  margin-top:10px;
+  padding:10px;
+  border:none;
+  background:#2563eb;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.card button:hover{
+  background:#1d4ed8;
+}
+
+/* SEARCH */
+.search{
+  margin-bottom:20px;
+}
+
+.search input{
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  padding:15px;
+  color:gray;
+}
+</style>
+</head>
+
+<body>
+
+<header> ER Hub Dashboard</header>
+
+<div class="container">
+
+  <!-- WELCOME -->
+  <div class="welcome">
+    <h2>Welcome to ER Hub 👋</h2>
+    <p>Your learning control center</p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search">
+    <input type="text" placeholder="🔍 Search subjects, notes, resources...">
+  </div>
+
+  <!-- FEATURES GRID -->
+  <div class="grid">
+
+    <div class="card">
+      <h3>📘 Subjects</h3>
+      <p>Access all subjects</p>
+      <button onclick="goTo('subjects.html')">Open</button>
+    </div>
+
+    <div class="card">
+      <h3>📝 Notes</h3>
+      <p>Create and manage notes</p>
+      <button onclick="goTo('notes.html')">Open</button>
+    </div>
+
+    <div class="card">
+      <h3>📂 Resources</h3>
+      <p>Find study materials</p>
+      <button onclick="goTo('resources.html')">Open</button>
+    </div>
+
+    <div class="card">
+      <h3> Progress</h3>
+      <p>Track your learning</p>
+      <button onclick="showProgress()">View</button>
+    </div>
+
+    <div class="card">
+      <h3> Messages</h3>
+      <p>Contact & feedback</p>
+      <button onclick="goTo('contact.html')">Open</button>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>© 2026 ER Hub</footer>
+
+<script>
+
+function goTo(page){
+  window.location.href = page;
+}
+
+function showProgress(){
+  alert("Progress system coming soon 🚀");
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ER Hub Library</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f5f7fb;
+}
+
+
+header{
+  background:#1d4ed8;
+  color:white;
+  padding:15px;
+  text-align:center;
+}
+
+
+.top{
+  display:flex;
+  gap:10px;
+  padding:15px;
+  max-width:1100px;
+  margin:auto;
+}
+
+input, select{
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+  width:100%;
+}
+
+
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+}
+
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.card h3{
+  font-size:15px;
+}
+
+button{
+  padding:8px;
+  border:none;
+  background:#1d4ed8;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header> ER Hub Library System</header>
+
+<div class="top">
+  <input id="search" placeholder="Search books..." onkeyup="filterBooks()">
+</div>
+<button onclick="openUpload()" style="background:#111827;">
+  + Upload Book
+</button>
+<div class="container" id="bookList"></div>
+<div id="uploadModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center;">
+
+  <div style="background:white; padding:20px; border-radius:10px; width:90%; max-width:400px;">
+
+    <h3>Upload Book</h3>
+
+    <input id="bookTitle" placeholder="Book Title">
+    <input id="bookCategory" placeholder="Category (Programming, Science...)">
+    <input type="file" id="bookFile" accept=".pdf">
+
+    <button onclick="addBook()">Save Book</button>
+    <button onclick="closeUpload()" style="background:#ef4444;">Close</button>
+
+  </div>
+
+</div>
+<script>
+
+
+
+let defaultBooks = [
+  {
+    title:"Eloquent JavaScript",
+    category:"Programming",
+    url:"https://eloquentjavascript.net/"
+  },
+  {
+    title:"Automate the Boring Stuff",
+    category:"Programming",
+    url:"https://automatetheboringstuff.com/"
+  },
+  {
+    title:"OpenStax Physics",
+    category:"Science",
+    url:"https://openstax.org/details/books/college-physics"
+  },
+  {
+    title:"OpenStax Biology",
+    category:"Science",
+    url:"https://openstax.org/details/books/biology-2e"
+  },
+  {
+    title:"W3Schools Web Dev",
+    category:"TVET",
+    url:"https://www.w3schools.com/"
+  }
+];
+
+// load saved books OR default
+let books = JSON.parse(localStorage.getItem("books")) || defaultBooks;
+
+// SAVE FUNCTION
+function saveBooks(){
+  localStorage.setItem("books", JSON.stringify(books));
+}
+
+// DISPLAY BOOKS
+function loadBooks(data){
+  const list = document.getElementById("bookList");
+  list.innerHTML = "";
+
+  if(data.length === 0){
+    list.innerHTML = "<p>No books found</p>";
+    return;
+  }
+
+  data.forEach((b,i)=> {
+    list.innerHTML += `
+      <div class="card" onclick="openBook('${encodeURIComponent(b.url)}')">
+        <h3>${b.title}</h3>
+        <p>${b.category}</p>
+
+        <button onclick="event.stopPropagation(); openBook('${encodeURIComponent(b.url)}')">
+          Open Book 📖
+        </button>
+      </div>
+    `;
+  });
+}
+
+// OPEN BOOK
+function openBook(url){
+  window.open(decodeURIComponent(url), "_blank");
+}
+
+// OPEN UPLOAD
+function openUpload(){
+  document.getElementById("uploadModal").style.display = "flex";
+}
+
+function closeUpload(){
+  document.getElementById("uploadModal").style.display = "none";
+}
+
+// ADD BOOK (UPLOAD)
+function addBook(){
+  const title = document.getElementById("bookTitle").value;
+  const category = document.getElementById("bookCategory").value;
+  const file = document.getElementById("bookFile").files[0];
+
+  if(!title || !category){
+    alert("Fill all fields ❌");
+    return;
+  }
+
+  let fileURL = "";
+
+  if(file){
+    fileURL = URL.createObjectURL(file);
+  }else{
+    alert("Select PDF file ❌");
+    return;
+  }
+
+  books.push({
+    title,
+    category,
+    url: fileURL
+  });
+
+  saveBooks();
+  closeUpload();
+  loadBooks(books);
+}
+
+// SEARCH
+function filterBooks(){
+  const val = document.getElementById("search").value.toLowerCase();
+
+  const filtered = books.filter(b =>
+    b.title.toLowerCase().includes(val) ||
+    b.category.toLowerCase().includes(val)
+  );
+
+  loadBooks(filtered);
+}
+
+// INIT
+loadBooks(books);
+
+</script>
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Me - ER Hub</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#eef2ff,#f8fafc);
+}
+
+header{
+  background:linear-gradient(90deg,#1d4ed8,#2563eb);
+  color:white;
+  padding:25px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+}
+
+.container{
+  max-width:800px;
+  margin:40px auto;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  margin:15px 0;
+  border-radius:12px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+h2{
+  color:#1e3a8a;
+  text-align:center;
+}
+
+
+.social{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+.social-item{
+  background:linear-gradient(135deg,#ffffff,#f1f5f9);
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+
+.social-item:hover{
+  background:#e0e7ff;
+  transform:scale(1.05);
+}
+
+.social-item a{
+  text-decoration:none;
+  color:#1d4ed8;
+  font-weight:bold;
+}
+
+
+input, textarea, button{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ddd;
+  font-size:15px;
+  box-sizing:border-box;
+}
+
+textarea{
+  resize:none;
+  height:120px;
+}
+
+button{
+  background:#2563eb;
+  color:white;
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#1d4ed8;
+  transform:translateY(-2px);
+}
+
+.message-box{
+  margin-top:20px;
+}
+
+.msg{
+  background:#f9fafb;
+  padding:12px;
+  margin:10px 0;
+  border-left:5px solid #2563eb;
+  border-radius:8px;
+}
+
+small{color:gray;}
+
+.back{
+  display:block;
+  text-align:center;
+  margin-top:20px;
+  text-decoration:none;
+  color:#2563eb;
+  font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<header>📞 Contact Us - ER Hub</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Send Us a Message ✉️</h2>
+
+    <input id="name" placeholder="Your Name">
+    <input id="email" placeholder="Your Email">
+    <textarea id="message" placeholder="Write your message..."></textarea>
+
+    <button onclick="sendMessage()">Send Message</button>
+
+    <div class="message-box" id="messages"></div>
+     <div id="note2">
+  
+
+  
+</div>
+  </div>
+
+  <div class="card">
+    <h2>Find Me On 🌍</h2>
+
+    <div class="social">
+      <div class="social-item">🌐<br><a href="#">Website</a></div>
+      <div class="social-item"><c:\Users\Herman\Documents\Facebook logo.jfifbr><a href="#">Facebook</a></div>
+      <div class="social-item"><br><a href="#">Instagram</a></div>
+      <div class="social-item"><br><a href="#">X (Twitter)</a></div>
+      <div class="social-item"><br><a href="#">LinkedIn</a></div>
+      <div class="social-item"><br><a href="#">YouTube</a></div>
+    </div>
+
+  </div>
+
+  <a class="back" href="education resource hub.html">⬅ Back to Home</a>
+
+</div>
+
+<script>
+
+function sendMessage(){
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const message = document.getElementById('message').value;
+
+  if(!name || !email || !message){
+    alert("Please fill all fields ❌");
+    return;
+  }
+
+  let messages = JSON.parse(localStorage.getItem('messages')) || [];
+
+  messages.push({name, email, message});
+  localStorage.setItem('messages', JSON.stringify(messages));
+
+  loadMessages();
+
+  document.getElementById('name').value = "";
+  document.getElementById('email').value = "";
+  document.getElementById('message').value = "";
+}
+
+
+
+function loadMessages(){
+  const box = document.getElementById('messages');
+  box.innerHTML = "";
+
+  let messages = JSON.parse(localStorage.getItem('messages')) || [];
+
+  messages.forEach((m, index) => {
+    box.innerHTML += `
+      <div class="msg">
+        <b>${m.name}</b> (${m.email})<br>
+        ${m.message}<br><br>
+
+        <!--  DELETE BUTTON ADDED -->
+        <button onclick="deleteMessage(${index})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+
+
+function deleteMessage(index){
+  let messages = JSON.parse(localStorage.getItem('messages')) || [];
+
+  messages.splice(index, 1); 
+
+  localStorage.setItem('messages', JSON.stringify(messages));
+
+  loadMessages(); 
+}
+
+
+loadMessages();
+
+
+
+
+</script>
+
+</body>
+</html>

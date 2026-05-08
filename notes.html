@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f9fafb;
+}
+
+/* HEADER */
+.header {
+    padding: 15px 25px;
+    background: white;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* FORM */
+.form {
+    background: white;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+}
+
+/* BUTTON */
+button {
+    padding: 10px;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 15px;
+    margin-top: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info {
+    max-width: 70%;
+}
+
+small {
+    color: #555;
+}
+
+.delete {
+    background: red;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    color: #777;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <b>Notes</b>
+    <div class="header">
+  <button onclick="goBack()">⬅ Back</button>
+
+</div>
+</div>
+
+<div class="container">
+
+<h2>Study Notes</h2>
+
+<div class="form">
+    <input id="title" placeholder="Note title">
+
+    <select id="subject">
+        <option>Mathematics</option>
+        <option>Web Development</option>
+        <option>Version Control</option>
+        <option>JavaScript</option>
+    </select>
+
+    <input id="author" placeholder="Your name">
+    <input type="file" id="file">
+    <button onclick="addNote()">Add Note</button>
+</div>
+
+<input id="search" placeholder="Search notes..." onkeyup="searchNotes()">
+
+<div id="list"></div>
+
+</div>
+<script>
+let db;
+let notes = [];
+
+/* =========================
+   INIT DATABASE (IndexedDB)
+========================= */
+const request = indexedDB.open("ERHubNotesDB", 1);
+
+request.onupgradeneeded = function (e) {
+    db = e.target.result;
+    const store = db.createObjectStore("notes", { keyPath: "id", autoIncrement: true });
+};
+
+request.onsuccess = function (e) {
+    db = e.target.result;
+    loadNotes();
+};
+
+request.onerror = function () {
+    alert("Database error ❌");
+};
+
+/* =========================
+   ADD NOTE (PRO VERSION)
+========================= */
+function addNote() {
+
+    const title = document.getElementById('title').value.trim();
+    const subject = document.getElementById('subject').value;
+    const author = document.getElementById('author').value.trim();
+    const fileInput = document.getElementById('file');
+
+    if (!title || !author) {
+        alert("Fill all fields");
+        return;
+    }
+
+    if (!fileInput.files[0]) {
+        alert("Select a file");
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+
+        const note = {
+            title,
+            subject,
+            author,
+            file: e.target.result,
+            fileName: file.name
+        };
+
+        const tx = db.transaction(["notes"], "readwrite");
+        const store = tx.objectStore("notes");
+
+        store.add(note);
+
+        tx.oncomplete = function () {
+            loadNotes();
+
+            document.getElementById('title').value = "";
+            document.getElementById('author').value = "";
+            document.getElementById('file').value = "";
+
+            alert("Note added successfully ✅");
+        };
+    };
+
+    reader.readAsDataURL(file);
+}
+
+/* =========================
+   LOAD NOTES
+========================= */
+function loadNotes() {
+
+    const tx = db.transaction(["notes"], "readonly");
+    const store = tx.objectStore("notes");
+
+    const req = store.getAll();
+
+    req.onsuccess = function () {
+        notes = req.result;
+        display(notes);
+    };
+}
+
+/* =========================
+   DISPLAY
+========================= */
+function display(data) {
+
+    const list = document.getElementById('list');
+    list.innerHTML = "";
+
+    if (data.length === 0) {
+        list.innerHTML = "<p class='empty'>No notes available</p>";
+        return;
+    }
+    
+
+    data.forEach(note => {
+
+        list.innerHTML += `
+        <div class="card">
+
+            <div class="info">
+                <b>${note.title}</b><br>
+                <small>${note.subject} | by ${note.author}</small>
+            </div>
+
+            <div>
+                
+                <button onclick="openNote(${note.id})">Open</button>
+<button onclick="printNote(${note.id})">Print</button>
+<button class="delete" onclick="deleteNote(${note.id})">Delete</button>
+            </div>
+
+        </div>
+        `;
+    });
+}
+
+/* =========================
+   OPEN NOTE
+========================= */
+function openNote(id) {
+
+    const tx = db.transaction(["notes"], "readonly");
+    const store = tx.objectStore("notes");
+
+    const req = store.get(id);
+
+    req.onsuccess = function () {
+
+        const note = req.result;
+
+        const win = window.open("");
+
+        win.document.write(`
+            <iframe src="${note.file}" style="width:100%;height:100vh;border:none;"></iframe>
+        `);
+    };
+}
+
+/* =========================
+   DELETE NOTE
+========================= */
+function deleteNote(id) {
+
+    const tx = db.transaction(["notes"], "readwrite");
+    const store = tx.objectStore("notes");
+
+    store.delete(id);
+
+    tx.oncomplete = function () {
+        loadNotes();
+    };
+}
+
+/* =========================
+   SEARCH
+========================= */
+function searchNotes() {
+
+    const value = document.getElementById('search').value.toLowerCase();
+
+    const filtered = notes.filter(n =>
+        n.title.toLowerCase().includes(value) ||
+        n.subject.toLowerCase().includes(value) ||
+        n.author.toLowerCase().includes(value)
+    );
+
+    display(filtered);
+}
+
+/* INIT */
+loadNotes();
+
+/* BACK */
+function goBack() {
+    if (document.referrer) {
+        history.back();
+    } else {
+        window.location.href = "education resource hub.html";
+    }
+}
+function printNote(id) {
+
+    const tx = db.transaction(["notes"], "readonly");
+    const store = tx.objectStore("notes");
+
+    const req = store.get(id);
+
+    req.onsuccess = function () {
+
+        const note = req.result;
+
+        const win = window.open("");
+
+        win.document.write(`
+            <html>
+            <head>
+                <title>Print - ${note.title}</title>
+                <style>
+                    body{
+                        margin:0;
+                        font-family:Arial;
+                    }
+                    iframe{
+                        width:100%;
+                        height:100vh;
+                        border:none;
+                    }
+                </style>
+            </head>
+
+            <body>
+                <iframe src="${note.file}"></iframe>
+
+                <script>
+                    window.onload = function(){
+                        window.print();
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+
+        win.document.close();
+    };
+}
+</script>

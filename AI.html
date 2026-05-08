@@ -1,0 +1,125 @@
+<!-- 🤖 AI ICON -->
+<div id="aiIcon" onclick="toggleAI()">🤖</div>
+
+<!-- AI PANEL -->
+<div id="aiPanel">
+
+  <div id="aiHeader">
+    📚 ER Hub AI
+    <span onclick="toggleAI()" style="float:right;cursor:pointer;">✖</span>
+  </div>
+
+  <select id="mode">
+    <option value="summary">📖 Book Summary</option>
+    <option value="video">🎥 Video Explain</option>
+    <option value="exam">📝 Exam Questions</option>
+  </select>
+
+  <input id="topic" placeholder="Enter topic...">
+
+  <button onclick="runAI()">Generate</button>
+
+  <div id="output"></div>
+
+</div>
+
+<style>
+/* ICON */
+#aiIcon{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:55px;
+  height:55px;
+  background:#1d4ed8;
+  color:white;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* PANEL */
+#aiPanel{
+  position:fixed;
+  bottom:85px;
+  right:20px;
+  width:280px;
+  background:white;
+  border-radius:12px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  display:none;
+  padding:10px;
+}
+
+#aiHeader{
+  background:#1d4ed8;
+  color:white;
+  padding:8px;
+  border-radius:8px;
+  margin-bottom:8px;
+}
+
+select,input,button{
+  width:100%;
+  margin:5px 0;
+  padding:8px;
+}
+
+button{
+  background:#1d4ed8;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+#output{
+  margin-top:10px;
+  font-size:13px;
+  background:#f3f4f6;
+  padding:8px;
+  border-radius:6px;
+  white-space:pre-wrap;
+}
+</style>
+
+<script>
+
+/* TOGGLE PANEL */
+function toggleAI(){
+  const panel = document.getElementById("aiPanel");
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+}
+
+/* 🧠 SIMPLE AI ENGINE */
+function runAI(){
+
+  let mode = document.getElementById("mode").value;
+  let topic = document.getElementById("topic").value;
+
+  if(!topic){
+    document.getElementById("output").innerText = "Enter a topic first";
+    return;
+  }
+
+  let result = "";
+
+  if(mode === "summary"){
+    result = `📖 Summary of ${topic}:\n- Main idea of ${topic}\n- Key concept explanation\n- Important for exams`;
+  }
+
+  if(mode === "video"){
+    result = `🎥 Video Explanation:\n${topic} is explained step by step with examples.`;
+  }
+
+  if(mode === "exam"){
+    result = `📝 Exam Questions:\n1. Define ${topic}\n2. Explain ${topic}\n3. Give examples`;
+  }
+
+  document.getElementById("output").innerText = result;
+}
+
+</script>
